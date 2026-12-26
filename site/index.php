@@ -16,6 +16,6 @@ $sql = "SELECT * FROM page WHERE path='{$path}' LIMIT 1";
 
 $data = $db->fetch($sql);
 
-$data['site-name'] = $config['site']['name'];
+// $data['site-name'] = $config['site']['name'];
 
 echo $page->render($data);
