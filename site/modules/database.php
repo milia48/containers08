@@ -20,31 +20,36 @@ class Database {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function Create(string $table, array $data): void {
+        public function Create(string $table, array $data): int {
         $fields = implode(', ', array_keys($data));
-        $values = implode("', '", array_values($data));
-        $sql = "INSERT INTO {$table} ({$fields}) VALUES ('{$values}')";
-        $this->Execute($sql);
+        $marks = implode(', ', array_fill(0, count($data), '?'));
+        $stmt = $this->db->prepare("INSERT INTO {$table} ({$fields}) VALUES ({$marks})");
+        $stmt->execute(array_values($data));
+        return (int) $this->db->lastInsertId();
     }
 
-    public function Read(string $table, string $id): array {
-        $sql = "SELECT * FROM {$table} WHERE id = '{$id}' LIMIT 1";
-        return $this->Fetch($sql);
+    public function Read(string $table, string $id): ?array {
+        $stmt = $this->db->prepare("SELECT * FROM {$table} WHERE id = ?");
+        $stmt->execute([$id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : $row;
     }
 
-    public function Update(string $table, string $id, array $data): void {
+    public function Update(string $table, string $id, array $data): bool {
         $fields = [];
-        foreach ($data as $key => $value) {
-            $fields[] = "{$key} = '{$value}'";
+        foreach (array_keys($data) as $key) {
+            $fields[] = "{$key} = ?";
         }
         $fields = implode(', ', $fields);
-        $sql = "UPDATE {$table} SET {$fields} WHERE id = '{$id}'";
-        $this->Execute($sql);
+        $stmt = $this->db->prepare("UPDATE {$table} SET {$fields} WHERE id = ?");
+        $stmt->execute([...array_values($data), $id]);
+        return $stmt->rowCount() > 0;
     }
 
-    public function Delete(string $table, string $id): void {
-        $sql = "DELETE FROM {$table} WHERE id = '{$id}'";
-        $this->Execute($sql);
+    public function Delete(string $table, string $id): bool {
+        $stmt = $this->db->prepare("DELETE FROM {$table} WHERE id = ?");
+        $stmt->execute([$id]);
+        return $stmt->rowCount() > 0;
     }
 
     public function Count(string $table): int {
