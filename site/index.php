@@ -9,13 +9,16 @@ $db = new Database($config['db']['path']);
 
 $page = new Page(__DIR__ . '/templates/index.tpl');
 
-$path = $_GET['path'];
+// page id from the URL, the main page (id 1) by default
+$id = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
 
-// bad idea, not recommended
-$sql = "SELECT * FROM page WHERE path='{$path}' LIMIT 1";
+$data = $id === false ? null : $db->Read('page', $id);
 
-$data = $db->fetch($sql);
+if ($data === null) {
+    http_response_code(404);
+    $data = ['title' => 'Page not found', 'content' => 'The requested page does not exist.'];
+}
 
-// $data['site-name'] = $config['site']['name'];
+$data['site-name'] = $config['site']['name'];
 
-echo $page->render($data);
+echo $page->Render($data);

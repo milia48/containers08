@@ -19,8 +19,8 @@
         <nav>
             <ul class="menu row">
                 <li class="two columns"><a href="/" class="button u-full-width">Main</a></li>
-                <li class="two columns"><a href="/?page=about" class="button u-full-width">About</a></li>
-                <li class="two columns"><a href="/?page=contacts" class="button u-full-width">Contacts</a></li>
+                <li class="two columns"><a href="/?page=2" class="button u-full-width">About</a></li>
+                <li class="two columns"><a href="/?page=3" class="button u-full-width">Contacts</a></li>
             </ul>
         </nav>
     </header>
